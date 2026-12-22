@@ -33,6 +33,7 @@
       Executable="$targetnametoken$.exe"
       EntryPoint="$targetentrypoint$">
       <uap:VisualElements
+        AppListEntry="none"
         DisplayName="Tailscale for Command Palette"
         Description="Tailscale for Command Palette"
         BackgroundColor="transparent"
