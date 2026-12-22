@@ -19,7 +19,11 @@ public partial class TailscaleCommandPaletteCommandsProvider : CommandProvider
         DisplayName = "Tailscale";
         Icon = IconHelpers.FromRelativePath("Assets\\Square44x44Logo.scale-200.png");
 
-        var service = new TailscaleCliService();
+#if DEMO_MODE
+        var service = new TailscaleCliService(new DemoTailscaleCli());
+#else
+        var service = new TailscaleCliService(new TailscaleCli());
+#endif
         var commandIcon = IconHelpers.FromRelativePath("Assets\\Square44x44Logo.scale-200.png");
         var adminCommand = new OpenUrlCommand("https://login.tailscale.com/admin/machines")
         {

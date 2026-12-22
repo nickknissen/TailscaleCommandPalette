@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Linq;
 using System.Net;
 using System.Net.Sockets;
@@ -11,16 +10,19 @@ namespace TailscaleCommandPalette.Services;
 
 public sealed class TailscaleCliService
 {
+    private readonly ITailscaleCli _cli;
     private readonly object _cacheLock = new();
     private TailscaleQueryResult? _cachedResult;
     private DateTime _cacheTime = DateTime.MinValue;
     private static readonly TimeSpan CacheDuration = TimeSpan.FromSeconds(15);
 
+    public TailscaleCliService(ITailscaleCli cli)
+    {
+        _cli = cli;
+    }
+
     public TailscaleQueryResult GetStatus(bool requireConnected = true)
     {
-#if DEMO_MODE
-        return DemoTailscaleData.Status();
-#else
         lock (_cacheLock)
         {
             if (_cachedResult is not null && DateTime.UtcNow - _cacheTime < CacheDuration)
@@ -46,7 +48,6 @@ public sealed class TailscaleCliService
             _cacheTime = DateTime.UtcNow;
             return result;
         }
-#endif
     }
 
     public IReadOnlyList<TailscaleDevice> GetDevices(bool onlyCurrentUser = false)
@@ -68,12 +69,9 @@ public sealed class TailscaleCliService
 
     public (IReadOnlyList<TailscaleService> Services, string Error) GetServices()
     {
-#if DEMO_MODE
-        return (DemoTailscaleData.Services(), string.Empty);
-#else
         try
         {
-            var result = Execute("service list --json");
+            var result = _cli.Execute("service list --json");
             if (result.ExitCode != 0)
             {
                 return (Array.Empty<TailscaleService>(), DescribeServiceListError(result.Error));
@@ -85,7 +83,6 @@ public sealed class TailscaleCliService
         {
             return (Array.Empty<TailscaleService>(), ex.Message);
         }
-#endif
     }
 
     internal static string DescribeServiceListError(string error)
@@ -162,28 +159,20 @@ public sealed class TailscaleCliService
 
     public (bool Success, string Message) Connect()
     {
-#if DEMO_MODE
-        return (true, "Connected to Tailscale");
-#else
-        var result = Execute("up");
+        var result = _cli.Execute("up");
         InvalidateCache();
         return result.ExitCode == 0
             ? (true, "Connected to Tailscale")
             : (false, string.IsNullOrWhiteSpace(result.Error) ? "Unable to connect" : result.Error);
-#endif
     }
 
     public (bool Success, string Message) Disconnect()
     {
-#if DEMO_MODE
-        return (true, "Disconnected from Tailscale");
-#else
-        var result = Execute("down");
+        var result = _cli.Execute("down");
         InvalidateCache();
         return result.ExitCode == 0
             ? (true, "Disconnected from Tailscale")
             : (false, string.IsNullOrWhiteSpace(result.Error) ? "Unable to disconnect" : result.Error);
-#endif
     }
 
     public (bool Success, string Message) ToggleConnection()
@@ -210,7 +199,7 @@ public sealed class TailscaleCliService
     {
         try
         {
-            var result = Execute("status --json");
+            var result = _cli.Execute("status --json");
             if (result.ExitCode != 0)
             {
                 return CreateErrorFromProcess(result.Error);
@@ -421,29 +410,5 @@ public sealed class TailscaleCliService
         }
 
         return device;
-    }
-
-    private static (int ExitCode, string Output, string Error) Execute(string arguments)
-    {
-        var startInfo = new ProcessStartInfo
-        {
-            FileName = "tailscale",
-            Arguments = arguments,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            UseShellExecute = false,
-            CreateNoWindow = true,
-        };
-
-        using var process = Process.Start(startInfo);
-        if (process is null)
-        {
-            return (-1, string.Empty, "Failed to start tailscale process.");
-        }
-
-        var output = process.StandardOutput.ReadToEnd();
-        var error = process.StandardError.ReadToEnd();
-        process.WaitForExit();
-        return (process.ExitCode, output, error);
     }
 }

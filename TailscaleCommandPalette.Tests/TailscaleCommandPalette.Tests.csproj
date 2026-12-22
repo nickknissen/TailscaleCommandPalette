@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <Compile Include="..\TailscaleCommandPalette\Models\*.cs" Link="Linked\Models\%(Filename)%(Extension)" />
-    <Compile Include="..\TailscaleCommandPalette\Services\TailscaleCliService.cs" Link="Linked\Services\TailscaleCliService.cs" />
+    <Compile Include="..\TailscaleCommandPalette\Services\*.cs" Exclude="..\TailscaleCommandPalette\Services\TailscaleDeviceService.cs" Link="Linked\Services\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
