@@ -33,3 +33,16 @@ jobs:
           -p:RuntimeIdentifier=win-${{ matrix.platform }}
           -p:PublishSingleFile=false
           -p:PublishTrimmed=false
+
+      # Same script as the release, unsigned, so packaging errors show up here first.
+      - name: Package MSIX (${{ matrix.platform }})
+        shell: pwsh
+        run: .\TailscaleCommandPalette\build-msix.ps1 -Version 0.0.1 -Platforms ${{ matrix.platform }}
+
+      - name: Upload unsigned MSIX
+        uses: actions/upload-artifact@v4
+        with:
+          name: msix-${{ matrix.platform }}-unsigned
+          path: TailscaleCommandPalette/bin/Release/msix/*.msix
+          if-no-files-found: error
+          retention-days: 7
