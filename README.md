@@ -114,10 +114,11 @@ TailscaleCommandPalette/
 
 ## Troubleshooting
 
-### The app doesn't open from the Start menu or the Store
+### The app isn't in the Start menu
 
-It's an extension, so it has no window of its own. Open **PowerToys Command
-Palette** (`Win+Alt+Space` by default) and type `Tailscale`.
+It's an extension, so it has no window of its own and only appears inside
+Command Palette. Open **PowerToys Command Palette** (`Win+Alt+Space` by
+default) and type `Tailscale`.
 
 ### The extension shows an error instead of devices
 
