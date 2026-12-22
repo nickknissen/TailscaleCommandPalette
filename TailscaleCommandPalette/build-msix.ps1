@@ -38,6 +38,10 @@
 
 .PARAMETER OutputDir
   Where the .msix files land. Defaults to bin\Release\msix\.
+
+.PARAMETER Demo
+  Build with made-up devices and services instead of calling the Tailscale
+  CLI. For screenshots only, never for a release.
 #>
 param(
     [Parameter(Mandatory = $true)]
@@ -58,7 +62,9 @@ param(
 
     [string]$SourceRevisionId = $env:GITHUB_SHA,
 
-    [switch]$Bundle
+    [switch]$Bundle,
+
+    [switch]$Demo
 )
 
 $ErrorActionPreference = "Stop"
@@ -120,6 +126,9 @@ try {
         )
         if (-not [string]::IsNullOrWhiteSpace($SourceRevisionId)) {
             $publishArgs += "-p:SourceRevisionId=$SourceRevisionId"
+        }
+        if ($Demo) {
+            $publishArgs += '-p:ExtraDefineConstants=DEMO_MODE'
         }
         & dotnet @publishArgs
         if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed for $Platform" }
