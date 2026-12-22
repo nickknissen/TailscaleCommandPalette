@@ -15,14 +15,16 @@ When the run finishes:
 
 1. The release appears at
    `https://github.com/nickknissen/TailscaleCommandPalette/releases/tag/<version>`.
-2. The `update-winget.yml` workflow fires automatically and submits a
-   `wingetcreate` PR to `microsoft/winget-pkgs`.
-3. To also push the same artifact to the Microsoft Store: download
+2. Users don't have it yet. Download
    `TailscaleCommandPalette_<version>.0.msixbundle` from the release page
    (or `gh release download <version> --pattern *.msixbundle`), then upload
    it in [Partner Center](https://partner.microsoft.com/dashboard/home)
    under your app's **Packages** section. The Store re-signs the package
    during ingestion regardless of the build-time signature.
+
+The Store is the only channel. Command Palette only finds extensions
+installed as MSIX, and WinGet can't install this MSIX from the release page
+because it is self-signed.
 
 ## Required secrets
 

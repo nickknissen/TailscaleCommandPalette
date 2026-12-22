@@ -36,20 +36,32 @@ The extension shells out to the local `tailscale` CLI and parses
 
 Open the listing: <https://apps.microsoft.com/detail/9N5NWRQ9FBLM>
 
-### WinGet
+Or install the Store version from a terminal:
 
 ```powershell
-winget install nickknissen.TailscaleCommandPalette
+winget install 9N5NWRQ9FBLM --source msstore
 ```
 
-### Sideload signed MSIX
+If you installed `nickknissen.TailscaleCommandPalette` with WinGet before,
+uninstall it first. That package is outdated and doesn't show up in Command
+Palette.
 
-Download the latest `.msixbundle` from the
-[Releases page](https://github.com/nickknissen/TailscaleCommandPalette/releases),
-then:
+### Sideload the MSIX
+
+The packages on the
+[Releases page](https://github.com/nickknissen/TailscaleCommandPalette/releases)
+are signed with a self-signed certificate, so Windows refuses them (error
+`0x800B0109`) until you trust it. Use the Store version unless you need a
+specific release.
+
+1. Download the `.msixbundle` and open its **Properties > Digital Signatures**.
+2. Select the signature, then **Details > View Certificate > Install
+   Certificate**.
+3. Choose **Local Machine** and place it in **Trusted People**.
+4. Install the package:
 
 ```powershell
-Add-AppxPackage .\TailscaleCommandPalette_<version>.msixbundle
+Add-AppxPackage .\TailscaleCommandPalette_<version>.0.msixbundle
 ```
 
 ### Build from source
