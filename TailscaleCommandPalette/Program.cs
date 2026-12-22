@@ -6,6 +6,7 @@ using Microsoft.CommandPalette.Extensions;
 using Shmuelie.WinRTServer;
 using Shmuelie.WinRTServer.CsWinRT;
 using System;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -37,7 +38,21 @@ public class Program
         }
         else
         {
-            Console.WriteLine("Not being launched as a Extension... exiting.");
+            // Opened from the Start menu or the Store, where exiting silently looks like a crash.
+            _ = MessageBoxW(
+                IntPtr.Zero,
+                "This is an extension for PowerToys Command Palette, so it has no window of its own.\n\n" +
+                "To use it, open Command Palette (Win+Alt+Space by default) and type \"Tailscale\".\n\n" +
+                "Command Palette is part of Microsoft PowerToys, which must be installed first.",
+                "Tailscale for Command Palette",
+                MB_ICONINFORMATION | MB_SETFOREGROUND);
         }
     }
+
+    private const uint MB_ICONINFORMATION = 0x00000040;
+    private const uint MB_SETFOREGROUND = 0x00010000;
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+    private static extern int MessageBoxW(IntPtr hWnd, string text, string caption, uint type);
 }
