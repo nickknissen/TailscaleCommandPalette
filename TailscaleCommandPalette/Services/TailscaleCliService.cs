@@ -18,6 +18,9 @@ public sealed class TailscaleCliService
 
     public TailscaleQueryResult GetStatus(bool requireConnected = true)
     {
+#if DEMO_MODE
+        return DemoTailscaleData.Status();
+#else
         lock (_cacheLock)
         {
             if (_cachedResult is not null && DateTime.UtcNow - _cacheTime < CacheDuration)
@@ -43,6 +46,7 @@ public sealed class TailscaleCliService
             _cacheTime = DateTime.UtcNow;
             return result;
         }
+#endif
     }
 
     public IReadOnlyList<TailscaleDevice> GetDevices(bool onlyCurrentUser = false)
@@ -64,6 +68,9 @@ public sealed class TailscaleCliService
 
     public (IReadOnlyList<TailscaleService> Services, string Error) GetServices()
     {
+#if DEMO_MODE
+        return (DemoTailscaleData.Services(), string.Empty);
+#else
         try
         {
             var result = Execute("service list --json");
@@ -78,6 +85,7 @@ public sealed class TailscaleCliService
         {
             return (Array.Empty<TailscaleService>(), ex.Message);
         }
+#endif
     }
 
     internal static string DescribeServiceListError(string error)
@@ -154,20 +162,28 @@ public sealed class TailscaleCliService
 
     public (bool Success, string Message) Connect()
     {
+#if DEMO_MODE
+        return (true, "Connected to Tailscale");
+#else
         var result = Execute("up");
         InvalidateCache();
         return result.ExitCode == 0
             ? (true, "Connected to Tailscale")
             : (false, string.IsNullOrWhiteSpace(result.Error) ? "Unable to connect" : result.Error);
+#endif
     }
 
     public (bool Success, string Message) Disconnect()
     {
+#if DEMO_MODE
+        return (true, "Disconnected from Tailscale");
+#else
         var result = Execute("down");
         InvalidateCache();
         return result.ExitCode == 0
             ? (true, "Disconnected from Tailscale")
             : (false, string.IsNullOrWhiteSpace(result.Error) ? "Unable to disconnect" : result.Error);
+#endif
     }
 
     public (bool Success, string Message) ToggleConnection()
